@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dhWCYbsFIiAOH7rfnZsVblJckeEvwEf3PEFTmHrVcRA='; style-src 'sha256-qu5DmYV6CI0tk8QZFkH6n4zcRtolghcvOMQ1SVGPvbU='; connect-src 'self'; worker-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Acesso restrito</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F7931A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10.5' width='16' height='10.5' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --fundo: #F5F5F5;
+    --superficie: #FFFFFF;
+    --borda: #DCDCDC;
+    --controle: #858585;
+    --tinta-forte: #1A1A1A;
+    --tinta: #333333;
+    --tinta-suave: #555555;
+    --tinta-tenue: #6C6C6C;
+    --acento: #F7931A;
+    --acento-texto: #9C5D10;
+    --sobre-acento: #0D0D0D;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07);
+  }
+  :root[data-modo='escuro'] {
+    color-scheme: dark;
+    --fundo: #0D0D0D;
+    --superficie: #1E1E1E;
+    --borda: #262626;
+    --controle: #707070;
+    --tinta-forte: #F2F2F2;
+    --tinta: #D6D6D6;
+    --tinta-suave: #A8A8A8;
+    --tinta-tenue: #929292;
+    --acento-texto: #F7931A;
+    --sombra: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-modo]) {
+      color-scheme: dark;
+      --fundo: #0D0D0D;
+      --superficie: #1E1E1E;
+      --borda: #262626;
+      --controle: #707070;
+      --tinta-forte: #F2F2F2;
+      --tinta: #D6D6D6;
+      --tinta-suave: #A8A8A8;
+      --tinta-tenue: #929292;
+      --acento-texto: #F7931A;
+      --sombra: none;
+    }
+  }
+
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--tinta);
+    font: 400 1rem/1.5 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cadeado {
+    box-sizing: border-box;
+    min-height: 100%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 32px 16px;
+  }
+  .cartao {
+    box-sizing: border-box;
+    width: min(100vw - 32px, 380px);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 32px 28px 28px;
+    box-shadow: var(--sombra);
+  }
+  .selo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    color: var(--acento-texto);
+    background: color-mix(in srgb, var(--acento) 13%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acento) 55%, transparent);
+  }
+  .selo svg { width: 24px; height: 24px; }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--tinta-forte);
+  }
+  .sub, .texto { margin: 0 0 22px; color: var(--tinta-suave); font-size: 0.9375rem; }
+  .texto { margin-bottom: 0; }
+
+  .rotulo {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tinta-forte);
+  }
+  .campo { position: relative; }
+  .campo input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 50px 0 14px;
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    color: var(--tinta-forte);
+    background: var(--superficie);
+    border: 1px solid var(--controle);
+    border-radius: 10px;
+  }
+  .campo input:focus { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .campo input:disabled { opacity: 0.7; }
+  .olho {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tinta-tenue);
+    cursor: pointer;
+  }
+  .olho:hover { color: var(--tinta-forte); }
+  .olho:focus-visible { outline: 2px solid var(--acento); outline-offset: 0; }
+  .olho svg { width: 20px; height: 20px; }
+  .olho .fechado, .olho[aria-pressed='true'] .aberto { display: none; }
+  .olho[aria-pressed='true'] .fechado { display: block; }
+
+  .lembrar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 0.9375rem;
+    color: var(--tinta);
+    cursor: pointer;
+    user-select: none;
+  }
+  .lembrar input { width: 18px; height: 18px; margin: 0; accent-color: var(--acento); }
+  .dica { margin: 6px 0 0 28px; font-size: 0.8125rem; color: var(--tinta-tenue); }
+
+  .botao {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .botao:hover { background: color-mix(in srgb, var(--acento) 90%, #000); }
+  .botao:focus-visible { outline: 2px solid var(--tinta-forte); outline-offset: 2px; }
+  .botao:disabled { cursor: progress; }
+  .giro {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+  }
+  [data-estado='verificando'] .giro, [data-estado='abrindo'] .giro { display: inline-block; }
+
+  .recado { margin: 14px 0 0; font-size: 0.875rem; color: var(--tinta-suave); }
+  .recado:empty { display: none; }
+  .recado[data-erro='1'] { color: var(--acento-texto); font-weight: 600; }
+
+  .rodape {
+    width: min(100vw - 32px, 380px);
+    margin: 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--tinta-tenue);
+  }
+
+  .tremer { animation: tremer 0.32s ease; }
+  @keyframes tremer {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .tremer { animation: none; }
+    .giro { animation-duration: 1.6s; }
+  }
+</style>
+<script>
+(() => {
+  'use strict';
+
+  try {
+    const modo = localStorage.getItem('modo');
+    if (modo === 'claro' || modo === 'escuro') document.documentElement.dataset.modo = modo;
+  } catch {}
+
+  const SAL = 'dMt4ko6WdK8c+JBWqbuWqT9eQqHu3g3mbh3YrpGZ1Qc=';
+  const ITERACOES = 1000000;
+  const INDICE = '/cofre/indice.bin';
+  const SESSAO_CURTA = 2 * 60 * 60 * 1000;
+  const TITULOS = {
+    'nao-encontrada': 'Página não encontrada',
+    'falhou': 'Não consegui abrir',
+    'sem-suporte': 'Navegador incompatível',
+  };
+  const texto = new TextEncoder();
+
+  function abrirBanco() {
+    return new Promise((ok, falha) => {
+      const pedido = indexedDB.open('cofre-v1', 1);
+      pedido.onupgradeneeded = () => pedido.result.createObjectStore('chaves');
+      pedido.onsuccess = () => ok(pedido.result);
+      pedido.onerror = () => falha(pedido.error);
+    });
+  }
+  async function banco(modo, operacao) {
+    const db = await abrirBanco();
+    try {
+      return await new Promise((ok, falha) => {
+        const tx = db.transaction('chaves', modo);
+        const pedido = operacao(tx.objectStore('chaves'));
+        tx.oncomplete = () => ok(pedido.result);
+        tx.onerror = tx.onabort = () => falha(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+  const lerChave = () => banco('readonly', (loja) => loja.get('atual'));
+  const lerAviso = () => banco('readonly', (loja) => loja.get('aviso'));
+  const gravarChave = (registro) => banco('readwrite', (loja) => {
+    loja.delete('aviso');
+    return loja.put(registro, 'atual');
+  });
+  const apagarChave = () => banco('readwrite', (loja) => {
+    loja.delete('aviso');
+    return loja.delete('atual');
+  });
+  const AVISOS = {
+    'expirou': 'O acesso expirou. Digite a senha de novo.',
+    'senha-mudou': 'A senha mudou. Digite a senha nova.',
+  };
+
+  const base64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  async function derivar(senha) {
+    const bruta = await crypto.subtle.importKey(
+      'raw', texto.encode(senha.normalize('NFC').trim()), 'PBKDF2', false, ['deriveBits']);
+    const mestra = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: base64(SAL), iterations: ITERACOES }, bruta, 256);
+    const hkdf = await crypto.subtle.importKey('raw', mestra, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: texto.encode('cofre/cifra/v1') },
+      hkdf, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+
+  async function baixarIndice() {
+    const resposta = await fetch(INDICE, { cache: 'no-cache' });
+    if (!resposta.ok) throw new Error('indice ' + resposta.status);
+    return new Uint8Array(await resposta.arrayBuffer());
+  }
+
+  async function conferir(chave, selado) {
+    if (selado[0] !== 1) throw new Error('formato desconhecido');
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: selado.subarray(1, 13) }, chave, selado.subarray(13));
+  }
+
+  function suportado() {
+    try {
+      new DecompressionStream('deflate-raw');
+    } catch {
+      return false;
+    }
+    return window.isSecureContext && 'serviceWorker' in navigator && 'indexedDB' in window
+      && Boolean(window.crypto && crypto.subtle);
+  }
+
+  const ESQUECER = ["a7947d3b4e71752cdc17e7ef34101f6dbb4309fdcd39c701f0b76ecab8673ba8"];
+  async function esquecerCredenciais() {
+    let apagou = false;
+    try {
+      const nomes = [];
+      for (let i = 0; i < localStorage.length; i++) nomes.push(localStorage.key(i));
+      for (const nome of nomes) {
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', texto.encode(nome)));
+        const hex = Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('');
+        if (ESQUECER.includes(hex)) {
+          localStorage.removeItem(nome);
+          apagou = true;
+        }
+      }
+    } catch {}
+    return apagou;
+  }
+
+  async function trancarAqui() {
+    try { await apagarChave(); } catch {}
+    try {
+      for (const nome of await caches.keys()) {
+        if (nome.startsWith('cofre-v1-')) await caches.delete(nome);
+      }
+    } catch {}
+    try { navigator.serviceWorker.controller?.postMessage({ tipo: 'cofre:trancar' }); } catch {}
+  }
+
+  function recarregouDemais() {
+    try {
+      const agora = Date.now();
+      const vezes = JSON.parse(sessionStorage.getItem('cofre-recargas') || '[]')
+        .filter((t) => agora - t < 20000);
+      vezes.push(agora);
+      sessionStorage.setItem('cofre-recargas', JSON.stringify(vezes));
+      return vezes.length > 3;
+    } catch {
+      return false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = (id) => document.getElementById(id);
+    const raiz = $('cadeado');
+    const cartao = $('cartao');
+    const titulo = $('titulo');
+    const form = $('form');
+    const campo = $('senha');
+    const olho = $('olho');
+    const lembrar = $('lembrar');
+    const dica = $('dica');
+    const botao = $('entrar');
+    const botaoTexto = $('entrar-texto');
+    const recado = $('recado');
+
+    function mostrar(estado, mensagem = '', erro = false) {
+      raiz.dataset.estado = estado;
+      titulo.textContent = TITULOS[estado] || 'Acesso restrito';
+      for (const el of document.querySelectorAll('[data-so]')) {
+        el.hidden = !el.dataset.so.split(' ').includes(estado);
+      }
+      const ocupado = estado === 'verificando' || estado === 'abrindo';
+      for (const el of [campo, olho, lembrar, botao]) el.disabled = ocupado;
+      botaoTexto.textContent = estado === 'verificando' ? 'Verificando…' : estado === 'abrindo' ? 'Abrindo…' : 'Entrar';
+      recado.textContent = mensagem;
+      recado.dataset.erro = erro ? '1' : '';
+      if (estado === 'pronto') campo.focus();
+    }
+
+    function tremer() {
+      cartao.classList.remove('tremer');
+      void cartao.offsetWidth;
+      cartao.classList.add('tremer');
+    }
+
+    async function entrar(acabouDeDigitar) {
+      if (navigator.serviceWorker.controller && !acabouDeDigitar) {
+        return mostrar(location.pathname === '/' ? 'falhou' : 'nao-encontrada');
+      }
+      mostrar('abrindo');
+      if (recarregouDemais()) return mostrar('falhou');
+      try {
+        await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        const registro = await navigator.serviceWorker.ready;
+        const resposta = await new Promise((ok) => {
+          const canal = new MessageChannel();
+          canal.port1.onmessage = (e) => ok(e.data);
+          registro.active.postMessage({ tipo: 'cofre:chave' }, [canal.port2]);
+          setTimeout(() => ok(null), 8000);
+        });
+        if (!resposta || !resposta.destrancado) return mostrar('falhou');
+        if (!navigator.serviceWorker.controller) {
+          await new Promise((ok) => {
+            navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true });
+            setTimeout(ok, 2000);
+          });
+        }
+        location.reload();
+      } catch {
+        mostrar('falhou');
+      }
+    }
+
+    async function iniciar() {
+      if (!suportado()) return mostrar('sem-suporte');
+
+      if (/^\/sair\/?$/.test(location.pathname)) {
+        await trancarAqui();
+        const apagouApi = await esquecerCredenciais();
+        history.replaceState(null, '', '/');
+        return mostrar('pronto', 'Aparelho trancado. A senha vai ser pedida de novo.'
+          + (apagouApi ? ' A chave da API guardada aqui também foi apagada.' : ''));
+      }
+
+      let registro = null;
+      try { registro = await lerChave(); } catch {}
+      if (registro && registro.expira && registro.expira <= Date.now()) {
+        await trancarAqui();
+        await esquecerCredenciais();
+        return mostrar('pronto', 'O acesso expirou. Digite a senha de novo.');
+      }
+      if (!registro) {
+        let aviso = null;
+        try { aviso = await lerAviso(); } catch {}
+        if (aviso === 'expirou') await esquecerCredenciais();
+        return mostrar('pronto', AVISOS[aviso] || '');
+      }
+
+      try {
+        await conferir(registro.chave, await baixarIndice());
+      } catch (erro) {
+        if (erro && erro.name === 'OperationError') {
+          await trancarAqui();
+          return mostrar('pronto', 'A senha mudou. Digite a senha nova.');
+        }
+      }
+      return entrar(false);
+    }
+
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const senha = campo.value;
+      if (!senha.trim()) return campo.focus();
+      mostrar('verificando');
+      let chave;
+      try {
+        const [derivada, selado] = await Promise.all([derivar(senha), baixarIndice()]);
+        await conferir(derivada, selado);
+        chave = derivada;
+      } catch (erro) {
+        if (erro && erro.name === 'OperationError') {
+          mostrar('pronto', 'Senha incorreta.', true);
+          tremer();
+          campo.select();
+        } else {
+          mostrar('pronto', 'Não consegui conferir a senha agora. Verifique a conexão e tente de novo.', true);
+        }
+        return;
+      }
+      try {
+        await gravarChave({
+          chave,
+          expira: lembrar.checked ? null : Date.now() + SESSAO_CURTA,
+          criada: Date.now(),
+        });
+      } catch {
+        return mostrar('pronto', 'Este navegador não deixou guardar o acesso. Fora da janela anônima costuma funcionar.', true);
+      }
+      campo.value = '';
+      entrar(true);
+    });
+
+    olho.addEventListener('click', () => {
+      const visivel = campo.type === 'password';
+      campo.type = visivel ? 'text' : 'password';
+      olho.setAttribute('aria-pressed', String(visivel));
+      olho.setAttribute('aria-label', visivel ? 'Ocultar senha' : 'Mostrar senha');
+      campo.focus();
+    });
+
+    lembrar.addEventListener('change', () => { dica.hidden = lembrar.checked; });
+    $('denovo').addEventListener('click', () => {
+      try { sessionStorage.removeItem('cofre-recargas'); } catch {}
+      location.reload();
+    });
+
+    iniciar().catch(() => mostrar('falhou'));
+  });
+})();
+</script>
+</head>
+<body>
+<main class="cadeado" id="cadeado" data-estado="carregando">
+  <div class="cartao" id="cartao">
+    <div class="selo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.75" r="1.25" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <h1 id="titulo">Acesso restrito</h1>
+
+    <p class="sub" data-so="pronto verificando abrindo" hidden>Digite a senha para abrir.</p>
+
+    <form id="form" data-so="pronto verificando abrindo" hidden novalidate>
+      <label class="rotulo" for="senha">Senha</label>
+      <div class="campo">
+        <input id="senha" type="password" autocomplete="current-password" autocapitalize="off"
+          autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button type="button" class="olho" id="olho" aria-label="Mostrar senha" aria-pressed="false">
+          <svg class="aberto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="fechado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </div>
+      <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+      <p class="dica" id="dica" hidden>O acesso expira em 2 horas. Em computador dos outros, use também uma janela anônima.</p>
+      <button type="submit" class="botao" id="entrar"><span class="giro" aria-hidden="true"></span><span id="entrar-texto">Entrar</span></button>
+      <p class="recado" id="recado" role="status" aria-live="polite"></p>
+    </form>
+
+    <div data-so="nao-encontrada" hidden>
+      <p class="texto">Este endereço não existe no site.</p>
+      <a class="botao" href="/">Ir para o início</a>
+    </div>
+    <div data-so="falhou" hidden>
+      <p class="texto">Algo deu errado ao preparar o site neste navegador.</p>
+      <button type="button" class="botao" id="denovo">Tentar de novo</button>
+    </div>
+    <div data-so="sem-suporte" hidden>
+      <p class="texto">Este navegador não tem o que o site precisa para abrir com segurança. Use o Chrome, o Edge, o Firefox ou o Safari atualizados. Em janela anônima, alguns deles bloqueiam esse recurso.</p>
+    </div>
+    <noscript><p class="texto">Ative o JavaScript para digitar a senha.</p></noscript>
+  </div>
+  <p class="rodape" data-so="pronto verificando abrindo" hidden>A senha não sai deste aparelho: ela abre os arquivos aqui mesmo, no navegador.</p>
+</main>
+</body>
+</html>
